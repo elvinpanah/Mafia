@@ -1,0 +1,6 @@
+{
+  "name": "Mafiya",
+  "description": "Real-time multiplayer Mafia social deduction game with Don, Mafia, Commissar, Doctor roles, online matchmaking, and voice chat.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

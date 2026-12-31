@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Mafiya</string>
+    <string name="cd_hero_banner">Mafiya oyunu salon təsviri</string>
+    <string name="cd_role_artwork">Rol portreti</string>
+    <string name="cd_mic_toggle">Mikrofonu aç və ya bağla</string>
+    <string name="cd_speaker_toggle">Səsgücləndiricini dəyiş</string>
+    <string name="cd_chat_open">Söhbəti aç</string>
+    <string name="cd_copy_code">Otaq kodunu kopyala</string>
+    <string name="cd_back">Geri</string>
+    <string name="cd_sign_out">Çıxış</string>
+</resources>

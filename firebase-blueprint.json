@@ -1,0 +1,188 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated player profile and career statistics (no PII stored).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "Public player nickname (1-30 chars)." },
+        "avatarKey": { "type": "string", "description": "Selected avatar identifier." },
+        "preferredLang": { "type": "string", "enum": ["az", "en"], "description": "Preferred UI language." },
+        "gamesPlayed": { "type": "integer", "description": "Total games completed." },
+        "gamesWon": { "type": "integer", "description": "Total games won." },
+        "mafiaWins": { "type": "integer", "description": "Wins as Mafia or Don." },
+        "citizenWins": { "type": "integer", "description": "Wins as Citizen team." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on create." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "avatarKey", "preferredLang", "gamesPlayed", "gamesWon", "mafiaWins", "citizenWins", "createdAt", "updatedAt"]
+    },
+    "GameRoom": {
+      "title": "GameRoom",
+      "description": "Online Mafia game room for matchmaking, lobby settings, and synchronized phase state.",
+      "type": "object",
+      "properties": {
+        "hostId": { "type": "string", "description": "Room host Firebase Auth UID." },
+        "title": { "type": "string", "description": "Room title (2-40 chars)." },
+        "visibility": { "type": "string", "enum": ["PUBLIC", "PRIVATE"] },
+        "status": { "type": "string", "enum": ["WAITING", "PLAYING", "FINISHED"] },
+        "phase": { "type": "string", "enum": ["LOBBY", "ROLE_REVEAL", "NIGHT", "DAY_DISCUSSION", "VOTING", "GAME_OVER"] },
+        "roundNumber": { "type": "integer" },
+        "phaseEndTimeMs": { "type": "integer" },
+        "minPlayers": { "type": "integer" },
+        "maxPlayers": { "type": "integer" },
+        "playerIds": { "type": "array", "description": "Bounded list of player UIDs (max 12)." },
+        "alivePlayerIds": { "type": "array", "description": "Bounded list of alive player UIDs (max 12)." },
+        "includeManiac": { "type": "boolean" },
+        "includeLover": { "type": "boolean" },
+        "voiceEnabled": { "type": "boolean" },
+        "winnerTeam": { "type": "string", "enum": ["NONE", "CITIZENS", "MAFIA", "MANIAC"] },
+        "lastAnnouncement": { "type": "string" },
+        "lastEliminatedId": { "type": "string" },
+        "lastEliminatedName": { "type": "string" },
+        "lastEliminatedRole": { "type": "string" },
+        "discussionSeconds": { "type": "integer" },
+        "nightSeconds": { "type": "integer" },
+        "voteSeconds": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hostId", "title", "visibility", "status", "phase", "roundNumber", "phaseEndTimeMs", "minPlayers", "maxPlayers", "playerIds", "alivePlayerIds", "includeManiac", "includeLover", "voiceEnabled", "winnerTeam", "lastAnnouncement", "lastEliminatedId", "lastEliminatedName", "lastEliminatedRole", "discussionSeconds", "nightSeconds", "voteSeconds", "createdAt", "updatedAt"]
+    },
+    "RoomPlayer": {
+      "title": "RoomPlayer",
+      "description": "Public seat metadata for a player in a room. Secret role is stored separately.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "roomId": { "type": "string" },
+        "hostId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "avatarKey": { "type": "string" },
+        "seatNumber": { "type": "integer" },
+        "alive": { "type": "boolean" },
+        "ready": { "type": "boolean" },
+        "muted": { "type": "boolean" },
+        "speaking": { "type": "boolean" },
+        "revealedRole": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "roomId", "hostId", "displayName", "avatarKey", "seatNumber", "alive", "ready", "muted", "speaking", "revealedRole", "memberUids", "createdAt", "updatedAt"]
+    },
+    "PlayerRole": {
+      "title": "PlayerRole",
+      "description": "Secret role assignment visible only to owner, host, and Mafia teammates.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "roomId": { "type": "string" },
+        "hostId": { "type": "string" },
+        "role": { "type": "string", "enum": ["DON", "MAFIA", "COMMISSAR", "DOCTOR", "MANIAC", "LOVER", "CITIZEN"] },
+        "visibleToUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "roomId", "hostId", "role", "visibleToUids", "createdAt", "updatedAt"]
+    },
+    "GameAction": {
+      "title": "GameAction",
+      "description": "Night action or daytime vote submitted by a player for a round.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "hostId": { "type": "string" },
+        "actorId": { "type": "string" },
+        "targetId": { "type": "string" },
+        "actionType": { "type": "string", "enum": ["VOTE", "MAFIA_KILL", "DON_CHECK", "COMMISSAR_CHECK", "DOCTOR_HEAL", "MANIAC_KILL", "LOVER_BLOCK"] },
+        "roundNumber": { "type": "integer" },
+        "visibleToUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "hostId", "actorId", "targetId", "actionType", "roundNumber", "visibleToUids", "createdAt", "updatedAt"]
+    },
+    "InvestigationResult": {
+      "title": "InvestigationResult",
+      "description": "Private investigation verdict delivered to Commissar or Don after night resolution.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "hostId": { "type": "string" },
+        "recipientId": { "type": "string" },
+        "targetId": { "type": "string" },
+        "targetName": { "type": "string" },
+        "resultCode": { "type": "string", "enum": ["MAFIA", "INNOCENT", "COMMISSAR", "NOT_COMMISSAR"] },
+        "roundNumber": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "hostId", "recipientId", "targetId", "targetName", "resultCode", "roundNumber", "createdAt"]
+    },
+    "RoomMessage": {
+      "title": "RoomMessage",
+      "description": "Chat message or system announcement scoped by visibility channel.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "hostId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "text": { "type": "string" },
+        "channel": { "type": "string", "enum": ["GLOBAL", "MAFIA", "GHOST", "SYSTEM"] },
+        "visibleToUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "hostId", "senderId", "senderName", "text", "channel", "visibleToUids", "createdAt"]
+    },
+    "VoiceSignal": {
+      "title": "VoiceSignal",
+      "description": "WebRTC SDP offer/answer or ICE candidate signal between room peers.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "fromUserId": { "type": "string" },
+        "toUserId": { "type": "string" },
+        "signalType": { "type": "string", "enum": ["OFFER", "ANSWER", "ICE", "BYE"] },
+        "payload": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "fromUserId", "toUserId", "signalType", "payload", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Player profile and game statistics isolated per user."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/GameRoom" },
+      "description": "Online Mafia rooms for public matchmaking and live game state."
+    },
+    "/rooms/{roomId}/players/{playerId}": {
+      "schema": { "$ref": "#/entities/RoomPlayer" },
+      "description": "Denormalized public player seat metadata inside a room."
+    },
+    "/rooms/{roomId}/roles/{targetUid}": {
+      "schema": { "$ref": "#/entities/PlayerRole" },
+      "description": "Secret role assignments protected by visibleToUids."
+    },
+    "/rooms/{roomId}/actions/{actionId}": {
+      "schema": { "$ref": "#/entities/GameAction" },
+      "description": "Round night actions and daytime votes."
+    },
+    "/rooms/{roomId}/checks/{checkId}": {
+      "schema": { "$ref": "#/entities/InvestigationResult" },
+      "description": "Private investigation verdicts for Commissar and Don."
+    },
+    "/rooms/{roomId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/RoomMessage" },
+      "description": "Channel-scoped text chat and system announcements."
+    },
+    "/rooms/{roomId}/signals/{signalId}": {
+      "schema": { "$ref": "#/entities/VoiceSignal" },
+      "description": "WebRTC peer-to-peer voice signaling messages."
+    }
+  }
+}
